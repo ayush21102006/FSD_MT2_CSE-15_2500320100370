@@ -1,6 +1,6 @@
 # E-Commerce Management API
 
-Backend REST API built with Node.js, Express and MongoDB. It provides product, shopping cart and order management with validation and consistent JSON error responses.
+Backend REST API built with Node.js, Express and MongoDB. It provides product, shopping cart and order management, organized into routes, controllers, models and middleware with validation and consistent JSON error responses.
 
 ## Setup
 
@@ -31,6 +31,14 @@ Backend REST API built with Node.js, Express and MongoDB. It provides product, s
 
 Product JSON fields: `productName`, `category`, `price`, `stock`, `description` (optional). Product name and category are required; price must be greater than zero and stock cannot be negative.
 
+## Project structure
+
+- `src/routes/` maps HTTP methods and URLs to controller functions.
+- `src/controllers/` contains product, cart and order request logic.
+- `src/models/` defines MongoDB collections and field validation.
+- `src/middleware/` handles unknown routes and API errors.
+- `src/config/` connects to MongoDB Atlas using the local environment file.
+
 Cart request example:
 
 ```json
@@ -47,23 +55,13 @@ The order total is calculated from current product prices. Orders default to `Pl
 
 ## Two-commit submission
 
-The assignment asks for two meaningful commits, with both visible in the public repository history. Create a public GitHub repository using the prescribed name, then from this project folder:
+The assignment asks for two meaningful commits, with both visible in the public repository history. The first commit should be the initial implementation at the halfway point. Before the final submission, review and push the final implementation as the second commit:
 
 ```bash
-git init
-git add .
-git commit -m "Mid-exam submission"
-git branch -M main
-git remote add origin https://github.com/YOUR_USERNAME/YOUR_REPOSITORY.git
-git push -u origin main
-```
-
-After the final implementation is ready, make a second commit and push it:
-
-```bash
+git status
 git add .
 git commit -m "Final assessment submission"
 git push
 ```
 
-Replace the remote URL with your repository URL. Do not add `.env` or database passwords to GitHub. Submit the public repository URL before the exam ends. If the exam requires the first commit at a specific halfway time, make/push that initial commit then and push the final commit at the end.
+Both commits should remain visible in the public repository history. Do not add `.env` or database passwords to GitHub. Submit the public repository URL before the exam ends.

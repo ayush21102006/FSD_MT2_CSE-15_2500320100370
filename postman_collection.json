@@ -1,0 +1,101 @@
+{
+  "info": {
+    "name": "E-Commerce Management API - Module Checks",
+    "description": "Sequential CRUD checks for product, cart and order APIs. Uses localhost and a clearly named test product/user.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "productId", "value": "" },
+    { "key": "cartItemId", "value": "" },
+    { "key": "orderId", "value": "" },
+    { "key": "userName", "value": "APITestUser" }
+  ],
+  "item": [
+    {
+      "name": "Module 1 - Products",
+      "item": [
+        {
+          "name": "POST Create test product",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"productName\": \"API Test Keyboard\",\n  \"category\": \"Testing\",\n  \"price\": 1500,\n  \"stock\": 10,\n  \"description\": \"Temporary product for API checks\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/api/products"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Product created (201)', () => pm.response.to.have.status(201));", "const body = pm.response.json();", "pm.collectionVariables.set('productId', body._id);"] } }]
+        },
+        {
+          "name": "GET List products",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/products" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Products listed (200)', () => pm.response.to.have.status(200));", "pm.test('Response is an array', () => pm.expect(pm.response.json()).to.be.an('array'));"] } }]
+        },
+        {
+          "name": "GET Product by ID",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/products/{{productId}}" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Product found (200)', () => pm.response.to.have.status(200));"] } }]
+        },
+        {
+          "name": "PUT Update test product",
+          "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"price\": 1600,\n  \"stock\": 10\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/products/{{productId}}" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Product updated (200)', () => pm.response.to.have.status(200));"] } }]
+        }
+      ]
+    },
+    {
+      "name": "Module 2 - Cart",
+      "item": [
+        {
+          "name": "POST Add test product to cart",
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"userName\": \"{{userName}}\",\n  \"productId\": \"{{productId}}\",\n  \"quantity\": 2\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/cart" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Cart item created (201)', () => pm.response.to.have.status(201));", "pm.collectionVariables.set('cartItemId', pm.response.json()._id);"] } }]
+        },
+        {
+          "name": "GET List test user's cart",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/cart/{{userName}}" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Cart retrieved (200)', () => pm.response.to.have.status(200));", "pm.test('Response is an array', () => pm.expect(pm.response.json()).to.be.an('array'));"] } }]
+        },
+        {
+          "name": "PUT Change test cart quantity",
+          "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"quantity\": 3\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/cart/{{cartItemId}}" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Cart quantity updated (200)', () => pm.response.to.have.status(200));"] } }]
+        },
+        {
+          "name": "DELETE Remove test cart item",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/cart/{{cartItemId}}" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Test cart item removed (200)', () => pm.response.to.have.status(200));"] } }]
+        }
+      ]
+    },
+    {
+      "name": "Module 3 - Orders",
+      "item": [
+        {
+          "name": "POST Place test order",
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"userName\": \"{{userName}}\",\n  \"products\": [\n    {\n      \"productId\": \"{{productId}}\",\n      \"quantity\": 2\n    }\n  ]\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/orders" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Order created (201)', () => pm.response.to.have.status(201));", "const order = pm.response.json();", "pm.collectionVariables.set('orderId', order._id);", "pm.test('Order total calculated', () => pm.expect(order.totalAmount).to.eql(3200));", "pm.test('Initial status is Placed', () => pm.expect(order.orderStatus).to.eql('Placed'));"] } }]
+        },
+        {
+          "name": "GET List orders",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/orders" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Orders listed (200)', () => pm.response.to.have.status(200));", "pm.test('Response is an array', () => pm.expect(pm.response.json()).to.be.an('array'));"] } }]
+        },
+        {
+          "name": "GET Order by ID",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/orders/{{orderId}}" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Order found (200)', () => pm.response.to.have.status(200));"] } }]
+        },
+        {
+          "name": "PUT Update test order status",
+          "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"orderStatus\": \"Shipped\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/orders/{{orderId}}/status" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Order status updated (200)', () => pm.response.to.have.status(200));", "pm.test('Status is Shipped', () => pm.expect(pm.response.json().orderStatus).to.eql('Shipped'));"] } }]
+        }
+      ]
+    },
+    {
+      "name": "Cleanup - Delete test product",
+      "request": { "method": "DELETE", "url": "{{baseUrl}}/api/products/{{productId}}" },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Test product deleted (200)', () => pm.response.to.have.status(200));"] } }]
+    }
+  ]
+}
